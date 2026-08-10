@@ -1,0 +1,365 @@
+openapi: 3.0.3
+info:
+  title: API Bloco de Notas
+  version: 1.0.0
+  description: |
+    API REST para gerenciamento de notas pessoais. A API foi planejada como base
+    para automação de testes e utiliza autenticação JWT nas operações de notas.
+servers:
+  - url: http://localhost:3000
+    description: Servidor local da API
+tags:
+  - name: Autenticação
+    description: Cadastro e acesso de usuários.
+  - name: Notas
+    description: Operações sobre as notas do usuário autenticado.
+paths:
+  /usuarios:
+    post:
+      tags: [Autenticação]
+      summary: Cadastra um novo usuário
+      operationId: cadastrarUsuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioCadastro'
+      responses:
+        '201':
+          description: Usuário cadastrado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '409':
+          description: Já existe um usuário cadastrado com o e-mail informado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+  /auth/login:
+    post:
+      tags: [Autenticação]
+      summary: Autentica um usuário
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: Autenticação realizada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Autenticacao'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '401':
+          description: E-mail ou senha inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+  /notas:
+    get:
+      tags: [Notas]
+      summary: Lista as notas do usuário autenticado
+      operationId: listarNotas
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de notas do usuário. Retorna uma lista vazia quando não houver registros.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Nota'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+    post:
+      tags: [Notas]
+      summary: Cria uma nota
+      operationId: criarNota
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotaEntrada'
+      responses:
+        '201':
+          description: Nota criada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Nota'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+    delete:
+      tags: [Notas]
+      summary: Exclui várias notas simultaneamente
+      description: Remove somente notas pertencentes ao usuário autenticado.
+      operationId: excluirNotasEmMassa
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExclusaoEmMassa'
+      responses:
+        '200':
+          description: Exclusão em massa concluída.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultadoExclusaoEmMassa'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+  /notas/{notaId}:
+    parameters:
+      - $ref: '#/components/parameters/NotaId'
+    get:
+      tags: [Notas]
+      summary: Consulta uma nota pelo identificador
+      operationId: obterNota
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Nota encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Nota'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+    put:
+      tags: [Notas]
+      summary: Atualiza o título e/ou os detalhes de uma nota
+      operationId: atualizarNota
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotaAtualizacao'
+      responses:
+        '200':
+          description: Nota atualizada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Nota'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+    delete:
+      tags: [Notas]
+      summary: Exclui uma nota
+      operationId: excluirNota
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Nota excluída com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensagem'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Informe o token retornado pelo login.
+  parameters:
+    NotaId:
+      name: notaId
+      in: path
+      required: true
+      description: Identificador da nota.
+      schema:
+        type: string
+        example: 42c5f493-8e53-4d15-a232-395d1fd4db0e
+  responses:
+    RequisicaoInvalida:
+      description: Dados ausentes ou inválidos.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    NaoAutorizado:
+      description: Token ausente, inválido ou expirado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    NaoEncontrado:
+      description: Nota não encontrada ou não pertencente ao usuário autenticado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+  schemas:
+    UsuarioCadastro:
+      type: object
+      required: [nome, email, senha]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          example: Ana Silva
+        email:
+          type: string
+          format: email
+          example: ana.silva@example.com
+        senha:
+          type: string
+          format: password
+          minLength: 6
+          example: senha-segura-123
+    Usuario:
+      type: object
+      required: [id, nome, email]
+      properties:
+        id:
+          type: string
+          example: 1e504274-60bc-4fbf-9ed3-ea71b4b5a6d8
+        nome:
+          type: string
+          example: Ana Silva
+        email:
+          type: string
+          format: email
+          example: ana.silva@example.com
+    Login:
+      type: object
+      required: [email, senha]
+      properties:
+        email:
+          type: string
+          format: email
+          example: ana.silva@example.com
+        senha:
+          type: string
+          format: password
+          example: senha-segura-123
+    Autenticacao:
+      type: object
+      required: [token, usuario]
+      properties:
+        token:
+          type: string
+          description: JWT a ser enviado no cabeçalho Authorization como Bearer token.
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIn0.assinatura
+        usuario:
+          $ref: '#/components/schemas/Usuario'
+    NotaEntrada:
+      type: object
+      required: [titulo, detalhes]
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+          example: Lista de compras
+        detalhes:
+          type: string
+          minLength: 1
+          example: Café, frutas e pão.
+    NotaAtualizacao:
+      type: object
+      minProperties: 1
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+          example: Lista de compras atualizada
+        detalhes:
+          type: string
+          minLength: 1
+          example: Café, frutas, pão e leite.
+    Nota:
+      allOf:
+        - $ref: '#/components/schemas/NotaEntrada'
+        - type: object
+          required: [id, criadoEm, atualizadoEm]
+          properties:
+            id:
+              type: string
+              example: 42c5f493-8e53-4d15-a232-395d1fd4db0e
+            criadoEm:
+              type: string
+              format: date-time
+              example: '2026-08-10T15:30:00.000Z'
+            atualizadoEm:
+              type: string
+              format: date-time
+              example: '2026-08-10T15:30:00.000Z'
+    ExclusaoEmMassa:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+          example:
+            - 42c5f493-8e53-4d15-a232-395d1fd4db0e
+            - 01b50bd4-a7f4-4d35-a253-76c1fd3402e3
+    ResultadoExclusaoEmMassa:
+      type: object
+      required: [mensagem, quantidadeExcluida]
+      properties:
+        mensagem:
+          type: string
+          example: Notas excluídas com sucesso.
+        quantidadeExcluida:
+          type: integer
+          minimum: 0
+          example: 2
+    Mensagem:
+      type: object
+      required: [mensagem]
+      properties:
+        mensagem:
+          type: string
+          example: Nota excluída com sucesso.
+    Erro:
+      type: object
+      required: [mensagem]
+      properties:
+        mensagem:
+          type: string
+          example: Dados da requisição são inválidos.
