@@ -1,1 +1,21 @@
 node_modules/
+
+# Variáveis de ambiente e informações sensíveis locais
+.env
+.env.*
+!.env.example
+
+# Logs e arquivos temporários
+*.log
+logs/
+tmp/
+temp/
+
+# Cobertura de testes
+coverage/
+
+# Arquivos do sistema operacional e IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
