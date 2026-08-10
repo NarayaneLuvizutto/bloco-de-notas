@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14C9BA" />
+    <title>Notas | Meu bloco de notas</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="auth-view" class="auth-view" aria-labelledby="auth-title">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><p>Bloco de notas</p><h1 id="auth-title">Organize as suas ideias.</h1><span>Crie, edite e encontre tudo em um só lugar.</span></div>
+        <div class="auth-card">
+          <div class="tabs" role="tablist" aria-label="Acesso"><button class="tab active" type="button" role="tab" aria-selected="true" data-tab="login">Entrar</button><button class="tab" type="button" role="tab" aria-selected="false" data-tab="register">Criar conta</button></div>
+          <form id="login-form" class="auth-form" novalidate><label>E-mail<input name="email" type="email" autocomplete="email" required /></label><label>Senha<input name="senha" type="password" autocomplete="current-password" required /></label><button class="button button-save full" type="submit">Entrar</button></form>
+          <form id="register-form" class="auth-form hidden" novalidate><label>Nome<input name="nome" type="text" autocomplete="name" required /></label><label>E-mail<input name="email" type="email" autocomplete="email" required /></label><label>Senha<input name="senha" type="password" autocomplete="new-password" minlength="6" required /><small>Mínimo de 6 caracteres.</small></label><button class="button button-save full" type="submit">Criar conta</button></form>
+        </div>
+      </section>
+      <section id="notes-view" class="notes-view hidden" aria-labelledby="page-title">
+        <header class="topbar"><a class="logo" href="/" aria-label="Página inicial"><span aria-hidden="true">✦</span> Notas</a><div class="user-actions"><span id="user-name"></span><button id="logout-button" class="button button-ghost" type="button">Sair</button></div></header>
+        <div class="content"><div class="page-heading"><div><p class="eyebrow">SEU ESPAÇO</p><h1 id="page-title">Minhas notas</h1><p id="notes-count">Carregando notas...</p></div><div class="toolbar"><button id="delete-selected-button" class="button button-delete hidden" type="button">Excluir selecionadas</button><button id="new-note-button" class="button button-new" type="button">+ Nova nota</button></div></div><p id="status-message" class="status-message" role="status" aria-live="polite"></p><div id="notes-grid" class="notes-grid" aria-live="polite"></div><section id="empty-state" class="empty-state hidden"><span aria-hidden="true">✦</span><h2>Nenhuma nota por aqui</h2><p>Comece registrando uma ideia, tarefa ou lembrete.</p><button class="button button-new" type="button" data-new-note>+ Criar primeira nota</button></section></div>
+      </section>
+    </main>
+    <dialog id="note-dialog" class="note-dialog" aria-labelledby="dialog-title"><form id="note-form" method="dialog" novalidate><div class="dialog-header"><h2 id="dialog-title">Nova nota</h2><button id="close-dialog" class="icon-button" type="button" aria-label="Fechar">×</button></div><label>Título<input id="note-title" name="titulo" maxlength="120" required /></label><label>Descrição<textarea id="note-details" name="detalhes" rows="7" maxlength="2000" required></textarea></label><div class="dialog-actions"><button id="cancel-dialog" class="button button-ghost" type="button">Cancelar</button><button class="button button-save" type="submit">Salvar nota</button></div></form></dialog>
+    <dialog id="message-dialog" class="note-dialog message-dialog" aria-labelledby="message-dialog-title"><div class="dialog-content"><h2 id="message-dialog-title">Atenção</h2><p id="message-dialog-text"></p><div class="dialog-actions"><button id="message-dialog-close" class="button button-save" type="button">Entendi</button></div></div></dialog>
+    <dialog id="confirm-dialog" class="note-dialog message-dialog" aria-labelledby="confirm-dialog-title"><div class="dialog-content"><h2 id="confirm-dialog-title">Confirmar exclusão</h2><p id="confirm-dialog-text"></p><div class="dialog-actions"><button id="confirm-dialog-cancel" class="button button-ghost" type="button">Cancelar</button><button id="confirm-dialog-accept" class="button button-delete" type="button">Excluir</button></div></div></dialog>
+    <script src="app.js" defer></script>
+  </body>
+</html>

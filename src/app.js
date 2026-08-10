@@ -7,6 +7,7 @@ const { errorHandler, notFoundHandler } = require('./middlewares/error-handler')
 const app = express();
 
 app.use(express.json());
+app.use(express.static('public'));
 app.use('/usuarios', usuarioRoutes);
 app.use('/auth', authRoutes);
 app.use('/notas', notaRoutes);

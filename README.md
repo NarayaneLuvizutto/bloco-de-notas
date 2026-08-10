@@ -1,41 +1,55 @@
-# API Bloco de Notas
+# Bloco de Notas
 
-API REST para uma aplicação de bloco de notas, semelhante ao Google Keep. O projeto foi criado com apoio de inteligência artificial como base prática para automação de testes de API.
+Aplicação web para criar e organizar notas pessoais. O projeto reúne uma API REST e um front-end responsivo no mesmo repositório.
 
-Cada pessoa usuária pode criar uma conta, autenticar-se e gerenciar somente as suas próprias notas.
+Cada pessoa usuária pode criar uma conta, autenticar-se e gerenciar somente as próprias notas.
 
 ## Tecnologias
 
 - JavaScript
-- Node.js
-- Express
+- Node.js e Express
+- HTML e CSS responsivos
 - JSON Web Token (JWT)
 - Swagger / OpenAPI
 - Banco de dados em memória
 
 ## Funcionalidades
 
-- Cadastro de usuários;
-- Login com geração de token JWT;
-- Criação, listagem, consulta, edição e exclusão de notas;
-- Exclusão de várias notas simultaneamente;
-- Autorização para garantir que uma pessoa usuária acesse apenas as próprias notas;
-- Documentação interativa dos endpoints com Swagger.
+### Interface web
+
+- Cadastro e login de usuários;
+- Sessão autenticada armazenada localmente no navegador;
+- Criação, listagem, edição e exclusão de notas;
+- Seleção e exclusão de várias notas simultaneamente;
+- Modais internos para confirmações e mensagens de erro;
+- Títulos e descrições extensos são truncados nos cartões de nota;
+- Layout responsivo com a cor base `#14C9BA`.
+
+### API
+
+- Autenticação JWT;
+- CRUD de notas protegidas por autenticação;
+- Garantia de que cada usuário acessa somente as próprias notas;
+- Documentação interativa via Swagger.
 
 ## Estrutura do projeto
 
 ```text
+public/                 # Front-end estático servido pelo Express
+├── index.html          # Estrutura da interface
+├── styles.css          # Estilos e responsividade
+└── app.js              # Integração do front-end com a API
 src/
-├── controllers/   # Camada responsável pelas requisições e respostas HTTP
-├── middlewares/   # Autenticação JWT e tratamento de erros
-├── models/        # Estruturas de dados mantidas em memória
-├── routes/        # Definição das rotas da API
-├── services/      # Regras de negócio
-├── app.js         # Configuração da aplicação Express
-├── server.js      # Inicialização da API
-└── swagger-server.js # Inicialização da interface Swagger
+├── controllers/        # Requisições e respostas HTTP
+├── middlewares/        # Autenticação JWT e tratamento de erros
+├── models/             # Dados mantidos em memória
+├── routes/             # Rotas da API
+├── services/           # Regras de negócio
+├── app.js              # Configuração do Express e arquivos estáticos
+├── server.js           # Inicialização da aplicação
+└── swagger-server.js   # Inicialização da documentação Swagger
 docs/
-└── swagger.yaml   # Especificação OpenAPI
+└── swagger.yaml        # Especificação OpenAPI
 ```
 
 ## Como executar
@@ -51,15 +65,17 @@ docs/
 npm install
 ```
 
-### API
+### Aplicação web e API
 
-Inicie a API na porta `3000`:
+Inicie o servidor na porta `3000`:
 
 ```bash
 npm start
 ```
 
-A API estará disponível em `http://localhost:3000`.
+Abra [http://localhost:3000](http://localhost:3000) para utilizar a interface. O front-end usa os mesmos endpoints da API, sem exigir um segundo servidor.
+
+> Os dados são armazenados em memória. Ao reiniciar o servidor, usuários e notas são removidos.
 
 ### Swagger
 
@@ -69,25 +85,15 @@ Em outro terminal, inicie a documentação na porta `3001`:
 npm run docs
 ```
 
-Abra `http://localhost:3001/api-docs` para consultar e testar os endpoints. A interface Swagger direciona as requisições para a API em `http://localhost:3000`.
-
-## Autenticação
-
-Após efetuar login, copie o valor de `token` retornado e informe-o nas requisições protegidas pelo cabeçalho:
-
-```http
-Authorization: Bearer <seu-token-jwt>
-```
-
-No Swagger, clique em **Authorize** e informe o token para testar os endpoints de notas.
+Abra [http://localhost:3001/api-docs](http://localhost:3001/api-docs) para consultar e testar os endpoints. A interface Swagger direciona as requisições para a API em `http://localhost:3000`.
 
 ## Endpoints
 
 | Método | Rota | Descrição | Autenticação |
 | --- | --- | --- | --- |
-| `POST` | `/usuarios` | Cadastra uma pessoa usuária | Não |
+| `POST` | `/usuarios` | Cadastra um usuário | Não |
 | `POST` | `/auth/login` | Autentica e retorna um JWT | Não |
-| `GET` | `/notas` | Lista as notas da pessoa usuária | Sim |
+| `GET` | `/notas` | Lista as notas do usuário | Sim |
 | `POST` | `/notas` | Cria uma nota | Sim |
 | `DELETE` | `/notas` | Exclui várias notas | Sim |
 | `GET` | `/notas/{notaId}` | Consulta uma nota | Sim |
@@ -126,8 +132,12 @@ No Swagger, clique em **Authorize** e informe o token para testar os endpoints d
 }
 ```
 
-## Observações
+## Autenticação da API
 
-- Os dados são armazenados somente em memória. Ao reiniciar a API, usuários e notas são removidos.
-- A chave JWT pode ser configurada com a variável de ambiente `JWT_SECRET`.
-- O tempo de expiração do token pode ser configurado com `JWT_EXPIRES_IN` (padrão: `1h`).
+Após efetuar login, envie o token retornado no cabeçalho das rotas protegidas:
+
+```http
+Authorization: Bearer <seu-token-jwt>
+```
+
+As variáveis de ambiente `JWT_SECRET` e `JWT_EXPIRES_IN` podem ser usadas para configurar a chave e a validade do token. O padrão de validade é `1h`.
