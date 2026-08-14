@@ -5,12 +5,16 @@
   "description": "API de bloco de notas.",
   "scripts": {
     "start": "node src/server.js",
-    "docs": "node src/swagger-server.js"
+    "docs": "node src/swagger-server.js",
+    "test": "mocha \"tests/**/*.test.js\" --timeout 10000 --exit"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
+    "chai": "^6.2.2",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
+    "mocha": "^11.8.0",
+    "supertest": "^7.2.2",
     "swagger-ui-express": "^5.0.1",
     "yaml": "^2.8.1"
   },

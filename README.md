@@ -12,6 +12,7 @@ Cada pessoa usuária pode criar uma conta, autenticar-se e gerenciar somente as 
 - JSON Web Token (JWT)
 - Swagger / OpenAPI
 - Banco de dados em memória
+- Mocha, Supertest e Chai (Automação de Testes)
 
 ## Funcionalidades
 
@@ -35,6 +36,13 @@ Cada pessoa usuária pode criar uma conta, autenticar-se e gerenciar somente as 
 ## Estrutura do projeto
 
 ```text
+fixtures/               # Massas de dados e geradores para os testes
+├── usuario-fixture.js  # Payloads válidos e inválidos de usuários e login
+└── nota-fixture.js     # Payloads válidos, inválidos e textos longos de notas
+helpers/                # Utilitários e wrappers para automação de testes
+├── auth-helper.js      # Funções para cadastro, login e obtenção de token
+├── database-helper.js  # Limpeza do banco em memória para isolamento
+└── nota-helper.js      # Wrappers de requisições Supertest para notas
 public/                 # Front-end estático servido pelo Express
 ├── index.html          # Estrutura da interface
 ├── styles.css          # Estilos e responsividade
@@ -48,6 +56,10 @@ src/
 ├── app.js              # Configuração do Express e arquivos estáticos
 ├── server.js           # Inicialização da aplicação
 └── swagger-server.js   # Inicialização da documentação Swagger
+tests/                  # Suítes de testes automatizados
+├── auth.test.js        # Testes de autenticação e login (/auth/login)
+├── notas.test.js       # Testes de CRUD e exclusão em massa (/notas)
+└── usuarios.test.js    # Testes de cadastro de usuários (/usuarios)
 docs/
 └── swagger.yaml        # Especificação OpenAPI
 ```
@@ -141,3 +153,33 @@ Authorization: Bearer <seu-token-jwt>
 ```
 
 As variáveis de ambiente `JWT_SECRET` e `JWT_EXPIRES_IN` podem ser usadas para configurar a chave e a validade do token. O padrão de validade é `1h`.
+
+## Automação de Testes
+
+O projeto conta com uma suíte de testes de integração da API REST desenvolvida com **Mocha**, **Supertest** e **Chai**, cobrindo 100% dos endpoints documentados no Swagger.
+
+### Estrutura de Testes
+
+- **`fixtures/`**: Massas de dados e geradores dinâmicos para usuários, autenticação e notas (incluindo testes de limites com mais de 3.000 caracteres nos campos de título e detalhes).
+- **`helpers/`**:
+  - `database-helper.js`: Garante a limpeza do banco de dados em memória antes de cada teste, mantendo os cenários completamente isolados e determinísticos.
+  - `auth-helper.js`: Utilitários para cadastro, autenticação e obtenção de token JWT.
+  - `nota-helper.js`: Utilitários para chamadas aos endpoints de notas com e sem token de autorização.
+- **`tests/`**:
+  - `usuarios.test.js`: Cadastro de usuários, campos obrigatórios, regras de e-mail e senha, e controle de duplicidade.
+  - `auth.test.js`: Autenticação e login, geração de JWT e validações de credenciais.
+  - `notas.test.js`: Operações de CRUD de notas, isolamento entre contas de usuários, consultas por ID, atualizações parciais/completas, limites de caracteres (> 3000 caracteres) e exclusão unitária e em massa.
+
+### Estratégia de Testes
+
+- **Cenários Positivos**: Validação de códigos de status de sucesso (`200 OK`, `201 Created`), formato e integridade do body retornado (estruturas JSON, campos esperados e não vazamento de senhas/hashes/chaves internas).
+- **Cenários Negativos**: Validação de códigos de erro (`400 Bad Request`, `401 Unauthorized`, `404 Not Found`, `409 Conflict`) e mensagens de erro descritivas para campos ausentes, tipos inválidos, tokens inexistentes ou expirados e tentativas de acesso não autorizado a dados de outros usuários.
+
+### Executando os Testes
+
+Para executar toda a suíte de testes automatizados:
+
+```bash
+npm test
+```
+

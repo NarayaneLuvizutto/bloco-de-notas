@@ -1,3 +1,4 @@
+# Dependências
 node_modules/
 
 # Arquivos de dependências, cache e build locais
@@ -6,11 +7,16 @@ node_modules/
 .parcel-cache/
 .vite/
 dist/
+build/
 .eslintcache
+.turbo/
 
-# Variáveis de ambiente e informações sensíveis locais
+# Variáveis de ambiente e credenciais locais
 .env
 .env.*
+.env.local
+.env.test.local
+.env.production.local
 !.env.example
 
 # Logs e arquivos temporários
@@ -23,13 +29,21 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Cobertura de testes
+# Cobertura de testes e relatórios de execução
 coverage/
+.nyc_output/
+mochawesome-report/
+test-results/
+reports/
+*.lcov
 
 # Arquivos do sistema operacional e IDEs
 .DS_Store
 Thumbs.db
+desktop.ini
 .vscode/
 .idea/
 *.swp
 *.swo
+*.bak
+*.tmp

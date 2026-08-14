@@ -291,10 +291,12 @@ components:
         titulo:
           type: string
           minLength: 1
+          maxLength: 1000
           example: Lista de compras
         detalhes:
           type: string
           minLength: 1
+          maxLength: 1000
           example: Café, frutas e pão.
     NotaAtualizacao:
       type: object
@@ -303,10 +305,12 @@ components:
         titulo:
           type: string
           minLength: 1
+          maxLength: 1000
           example: Lista de compras atualizada
         detalhes:
           type: string
           minLength: 1
+          maxLength: 1000
           example: Café, frutas, pão e leite.
     Nota:
       allOf:
