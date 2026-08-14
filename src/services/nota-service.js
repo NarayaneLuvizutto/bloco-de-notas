@@ -3,6 +3,17 @@ const database = require('../models/memory-database');
 const AppError = require('../utils/app-error');
 const { requiredString } = require('../utils/validators');
 
+const NOTA_MAX_LENGTH = 1000;
+
+function requiredNoteField(value, field) {
+  const texto = requiredString(value, field);
+  if (texto.length > NOTA_MAX_LENGTH) {
+    throw new AppError(400, `O campo '${field}' deve conter no máximo ${NOTA_MAX_LENGTH} caracteres.`);
+  }
+
+  return texto;
+}
+
 function publicNota(nota) {
   const { usuarioId, ...notaPublica } = nota;
   return notaPublica;
@@ -18,8 +29,8 @@ function criar({ titulo, detalhes }, usuarioId) {
   const agora = new Date().toISOString();
   const nota = {
     id: randomUUID(),
-    titulo: requiredString(titulo, 'titulo'),
-    detalhes: requiredString(detalhes, 'detalhes'),
+    titulo: requiredNoteField(titulo, 'titulo'),
+    detalhes: requiredNoteField(detalhes, 'detalhes'),
     usuarioId,
     criadoEm: agora,
     atualizadoEm: agora
@@ -45,8 +56,8 @@ function atualizar(notaId, dados, usuarioId) {
     throw new AppError(400, "Informe ao menos um dos campos: 'titulo' ou 'detalhes'.");
   }
 
-  if (titulo !== undefined) nota.titulo = requiredString(titulo, 'titulo');
-  if (detalhes !== undefined) nota.detalhes = requiredString(detalhes, 'detalhes');
+  if (titulo !== undefined) nota.titulo = requiredNoteField(titulo, 'titulo');
+  if (detalhes !== undefined) nota.detalhes = requiredNoteField(detalhes, 'detalhes');
   nota.atualizadoEm = new Date().toISOString();
 
   return publicNota(nota);
